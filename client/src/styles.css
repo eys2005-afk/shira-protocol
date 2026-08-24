@@ -14,6 +14,10 @@
 
 * { box-sizing: border-box; }
 
+/* display: flex/grid על אלמנט גובר על ברירת המחדל של [hidden], ולכן
+   לשונית מוסתרת הייתה ממשיכה להופיע. הכלל הזה מחזיר את הכיסוי. */
+[hidden] { display: none !important; }
+
 body {
   margin: 0;
   font-family: 'Segoe UI', 'Arial Hebrew', 'Noto Sans Hebrew', Arial, sans-serif;
@@ -165,3 +169,167 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); o
 }
 .segment textarea:hover { border-color: var(--line); }
 .segment textarea:focus { background: #fff; }
+
+/* ===== ניווט ===== */
+.nav { display: flex; gap: 4px; flex: 1; margin-inline-start: 24px; }
+.nav-link {
+  padding: 6px 14px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 15px;
+}
+.nav-link:hover { background: var(--bg); color: var(--ink); }
+.nav-link.active { background: var(--active); color: var(--primary); font-weight: 600; }
+
+/* ===== כללי ===== */
+.page-intro { margin: -8px 0 16px; max-width: 70ch; }
+.btn-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+.btn-row .grow { flex: 1; min-width: 200px; }
+.filters.row { flex-direction: row; align-items: center; }
+.card-search { margin-bottom: 16px; }
+.muted { color: var(--muted); }
+.num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.struck { text-decoration: line-through; color: var(--muted); }
+.spaced { margin-top: 24px; }
+.subject-tag { color: var(--muted); font-weight: 400; }
+.session-spacer { flex: 1; }
+.ok-hint { color: var(--ok); }
+
+label.stacked { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+.form-grid.four { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 800px) { .form-grid, .form-grid.four { grid-template-columns: 1fr; } }
+
+.notice-box { border-color: var(--ok); background: #f0fdf4; color: var(--ok); }
+.error-box.inline, .warn-box.inline {
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 12px 0;
+}
+.error-box.inline { color: var(--err); background: #fef2f2; }
+.warn-box.inline { color: var(--warn); background: #fffbeb; }
+
+.row-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.row-item:last-child { border-bottom: none; }
+
+.chip {
+  font-size: 11px;
+  background: var(--active);
+  color: var(--primary);
+  border-radius: 999px;
+  padding: 1px 8px;
+  margin-inline-start: 6px;
+}
+
+/* ===== תיק ===== */
+.case-body { display: grid; grid-template-columns: 1fr 320px; gap: 16px; align-items: start; }
+@media (max-width: 1000px) { .case-body { grid-template-columns: 1fr; } }
+.case-side { position: sticky; top: 78px; }
+
+.doc-table, .bar-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.doc-table th, .doc-table td { text-align: start; padding: 8px 6px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.doc-table thead th { color: var(--muted); font-size: 12px; font-weight: 600; }
+
+.preview-box {
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.brief-text {
+  white-space: pre-wrap;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.7;
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 14px;
+  margin: 12px 0 0;
+  max-height: 460px;
+  overflow-y: auto;
+}
+
+.person-row { display: flex; gap: 6px; margin-bottom: 8px; align-items: center; }
+.person-row input { flex: 1; min-width: 0; font-size: 13px; padding: 6px 8px; }
+.person-row select { font-size: 12px; max-width: 110px; padding: 6px 4px; }
+
+/* ===== לשוניות ===== */
+.tabs { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
+.tab {
+  border: none;
+  background: none;
+  padding: 10px 18px;
+  font-size: 15px;
+  font-family: inherit;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.tab:hover { color: var(--ink); }
+.tab.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+
+/* ===== החלטה ===== */
+.draft-meta { margin: 12px 0; }
+.draft-text {
+  white-space: pre-wrap;
+  line-height: 1.8;
+  font-size: 15px;
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 18px;
+  max-height: 620px;
+  overflow-y: auto;
+  margin-bottom: 12px;
+}
+.draft-editor { width: 100%; line-height: 1.8; font-size: 15px; resize: vertical; }
+mark.gap { background: #fef3c7; color: var(--warn); border-radius: 4px; padding: 0 3px; font-weight: 600; }
+
+/* ===== משימות ===== */
+.task-card { display: flex; align-items: flex-start; gap: 12px; border-inline-start: 4px solid var(--line); }
+.task-card.late { border-inline-start-color: var(--err); }
+.task-card.soon { border-inline-start-color: var(--warn); }
+.task-card.done { opacity: 0.6; }
+.task-main { flex: 1; min-width: 0; }
+.task-title { font-size: 15px; font-weight: 600; }
+.task-check input, .task-inline input[type='checkbox'] { width: 18px; height: 18px; margin-top: 2px; }
+.task-quote {
+  font-size: 13px;
+  color: var(--muted);
+  border-inline-start: 2px solid var(--line);
+  padding-inline-start: 8px;
+  margin-top: 6px;
+}
+.badge-late { background: #fee2e2; color: var(--err); }
+.badge-soon { background: #fef3c7; color: var(--warn); }
+.badge-later, .badge-nodate { background: #f1f5f9; color: var(--muted); }
+.badge-done { background: #dcfce7; color: var(--ok); }
+
+/* ===== עלויות ===== */
+.stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+@media (max-width: 800px) { .stat-row { grid-template-columns: repeat(2, 1fr); } }
+.stat { margin-bottom: 0; }
+.stat-label { font-size: 13px; color: var(--muted); }
+.stat-value { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.stat-note { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+.bar-table th[scope='row'] { text-align: start; font-weight: 400; font-size: 14px; padding: 7px 0; white-space: nowrap; }
+.bar-table td { padding: 7px 6px; font-size: 14px; }
+.bar-cell { width: 100%; }
+.bar {
+  display: block;
+  height: 12px;
+  background: var(--primary);
+  border-radius: 0 4px 4px 0; /* הקצה החופשי מעוגל, הבסיס נשאר על הציר */
+  min-width: 2px;
+}
+
+.projection { display: flex; gap: 32px; margin-top: 12px; }
+.projection-num { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; display: block; }
+.projection-label { font-size: 13px; color: var(--muted); }

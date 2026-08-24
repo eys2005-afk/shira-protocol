@@ -1,10 +1,9 @@
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
 import crypto from 'crypto';
+import { SESSIONS_DIR } from './paths.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', '..', 'data', 'sessions');
+export const DATA_DIR = SESSIONS_DIR;
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
@@ -28,6 +27,7 @@ export function createSession(meta) {
     error: null,
     meta: {
       title: '',
+      caseId: '', // שיוך לתיק — מה שהופך את הפרוטוקול לבנוי על התיק
       caseNumber: '',
       court: '',
       hearingType: '',
@@ -39,6 +39,7 @@ export function createSession(meta) {
     audioFile: null,
     speakers: {},
     segments: [],
+    decision: null, // טיוטת החלטה / פסק דין שהופקה מהפרוטוקול
   };
   writeSession(session);
   return session;
@@ -53,12 +54,17 @@ export function writeSession(session) {
 }
 
 export function readSession(id) {
-  const file = path.join(sessionDir(id), 'meta.json');
+  let file;
+  try {
+    file = path.join(sessionDir(id), 'meta.json');
+  } catch {
+    return null;
+  }
   if (!fs.existsSync(file)) return null;
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
-export function listSessions() {
+export function listSessions({ caseId = null } = {}) {
   if (!fs.existsSync(DATA_DIR)) return [];
   return fs
     .readdirSync(DATA_DIR)
@@ -70,13 +76,16 @@ export function listSessions() {
       }
     })
     .filter(Boolean)
-    .map(({ id, createdAt, status, meta, segments }) => ({
+    .filter((s) => !caseId || s.meta.caseId === caseId)
+    .map(({ id, createdAt, status, meta, segments, decision }) => ({
       id,
       createdAt,
       status,
       meta,
       segmentCount: segments.length,
       reviewedCount: segments.filter((s) => s.reviewed).length,
+      hasDecision: Boolean(decision),
+      durationSeconds: segments.length ? segments[segments.length - 1].end : 0,
     }))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }

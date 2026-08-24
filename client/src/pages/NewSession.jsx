@@ -12,6 +12,7 @@ function formatTimer(sec) {
 export default function NewSession() {
   const [meta, setMeta] = useState({
     title: '',
+    caseId: '',
     caseNumber: '',
     court: 'בית הדין הרבני האזורי',
     hearingType: '',
@@ -20,6 +21,7 @@ export default function NewSession() {
     date: new Date().toISOString().slice(0, 10),
     numSpeakers: '',
   });
+  const [cases, setCases] = useState([]);
   const [file, setFile] = useState(null);
   const [recording, setRecording] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -35,10 +37,27 @@ export default function NewSession() {
 
   useEffect(() => {
     api.health().then(setProviders).catch(() => {});
+    api.listCases().then(setCases).catch(() => {});
     return () => stopTimer();
   }, []);
 
   const set = (key) => (e) => setMeta((m) => ({ ...m, [key]: e.target.value }));
+
+  // בחירת תיק ממלאת את פרטי הכותרת מהתיק — ומחברת את הדיון למסמכים
+  // ולתדריך, שהם מה שמשפר את שיוך הדוברים.
+  const pickCase = (e) => {
+    const caseId = e.target.value;
+    const record = cases.find((c) => c.id === caseId);
+    setMeta((m) => ({
+      ...m,
+      caseId,
+      caseNumber: record ? record.caseNumber : m.caseNumber,
+      court: record?.court || m.court,
+      hearingType: m.hearingType || record?.subject || '',
+    }));
+  };
+
+  const selectedCase = cases.find((c) => c.id === meta.caseId);
 
   const startTimer = () => {
     stopTimer();
@@ -130,6 +149,33 @@ export default function NewSession() {
           ⚠️ לא הוגדר מפתח API לספק התמלול ({providers.defaultProvider}). ראו קובץ ‎.env.example.
         </div>
       )}
+
+      <div className="card">
+        <h2>שיוך לתיק</h2>
+        <label className="stacked">
+          תיק
+          <select value={meta.caseId} onChange={pickCase}>
+            <option value="">— ללא תיק —</option>
+            {cases.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.caseNumber} {c.subject ? `· ${c.subject}` : ''}
+              </option>
+            ))}
+          </select>
+        </label>
+        {selectedCase ? (
+          <p className={`hint ${selectedCase.hasBrief ? 'ok-hint' : ''}`}>
+            {selectedCase.hasBrief
+              ? '✓ לתיק יש תדריך — הוא יישלח לזיהוי הדוברים ויעלה משמעותית את דיוק הפרוטוקול.'
+              : `לתיק ${selectedCase.documentCount} מסמכים אך אין תדריך. כדאי להפיק תדריך לפני הדיון.`}
+          </p>
+        ) : (
+          <p className="hint">
+            בלי תיק, שיוך הדוברים נעשה מתוך תוכן הדברים בלבד. שיוך לתיק נותן למערכת את שמות
+            הצדדים, באי הכוח וההרכב מראש. <a href="#/">פתיחת תיק</a>
+          </p>
+        )}
+      </div>
 
       <div className="card">
         <h2>פרטי הדיון</h2>

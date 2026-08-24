@@ -52,12 +52,23 @@ export default function Home() {
                   {s.meta.title || s.meta.caseNumber || 'דיון ללא כותרת'}
                 </a>
                 <div className="session-sub">
-                  {s.meta.caseNumber && <span>תיק {s.meta.caseNumber} · </span>}
+                  {s.meta.caseNumber && (
+                    <span>
+                      {s.meta.caseId ? (
+                        <a href={`#/case/${s.meta.caseId}`}>תיק {s.meta.caseNumber}</a>
+                      ) : (
+                        <>תיק {s.meta.caseNumber}</>
+                      )}
+                      {' · '}
+                    </span>
+                  )}
                   {new Date(s.createdAt).toLocaleString('he-IL')}
+                  {s.durationSeconds > 0 && <> · {Math.round(s.durationSeconds / 60)} דק׳</>}
                 </div>
               </div>
               <div className="session-side">
                 <span className={`badge ${st.cls}`}>{st.text}</span>
+                {s.hasDecision && <span className="badge badge-ok">טיוטת החלטה</span>}
                 {s.status === 'ready' && s.segmentCount > 0 && (
                   <span className="review-progress">בוקר {reviewed}%</span>
                 )}

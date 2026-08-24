@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { api } from '../api.js';
+import { api, money, formatDate } from '../api.js';
+import DecisionTab from './DecisionTab.jsx';
+import SessionTasks from './SessionTasks.jsx';
 
 const ROLE_PRESETS = [
   'אב בית הדין',
@@ -27,6 +29,7 @@ export default function Editor({ id }) {
   const [saving, setSaving] = useState(false);
   const [filter, setFilter] = useState('all'); // all | uncertain | unreviewed
   const [search, setSearch] = useState('');
+  const [tab, setTab] = useState('protocol'); // protocol | decision | tasks
 
   const audioRef = useRef(null);
   const saveTimer = useRef(null);
@@ -181,18 +184,53 @@ export default function Editor({ id }) {
         <div>
           <h1>{session.meta.title || session.meta.caseNumber || 'דיון'}</h1>
           <div className="session-sub">
-            {session.meta.caseNumber && <>תיק {session.meta.caseNumber} · </>}
-            {total} מקטעים · בוקרו {reviewed} ({total ? Math.round((reviewed / total) * 100) : 0}%)
+            {session.meta.caseId ? (
+              <>
+                <a href={`#/case/${session.meta.caseId}`}>תיק {session.meta.caseNumber || ''}</a>
+                {' · '}
+              </>
+            ) : (
+              session.meta.caseNumber && <>תיק {session.meta.caseNumber} · </>
+            )}
+            {formatDate(session.meta.date)} · {total} מקטעים · בוקרו {reviewed} (
+            {total ? Math.round((reviewed / total) * 100) : 0}%)
             {uncertainCount > 0 && <span className="uncertain-note"> · ⚠️ {uncertainCount} דורשים האזנה</span>}
+            {session.cost?.cost > 0 && <> · עלות {money(session.cost.cost)}</>}
             {saving && <span className="saving"> · שומר…</span>}
           </div>
+          {!session.usedCaseContext && (
+            <div className="session-sub muted">
+              הדיון לא שויך לתיק — שיוך הדוברים נעשה מתוך תוכן הדברים בלבד.
+            </div>
+          )}
         </div>
         <div className="editor-actions">
           <a className="btn btn-primary" href={api.exportUrl(id)}>⬇ ייצוא פרוטוקול (Word)</a>
         </div>
       </div>
 
-      <div className="card audio-bar">
+      <div className="tabs">
+        {[
+          ['protocol', 'פרוטוקול'],
+          ['decision', session.decision ? 'החלטה ✓' : 'החלטה'],
+          ['tasks', 'משימות'],
+        ].map(([value, label]) => (
+          <button
+            key={value}
+            className={`tab ${tab === value ? 'active' : ''}`}
+            onClick={() => setTab(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'decision' && (
+        <DecisionTab session={session} onChange={(decision) => setSession((s) => ({ ...s, decision }))} />
+      )}
+      {tab === 'tasks' && <SessionTasks sessionId={id} />}
+
+      <div className="card audio-bar" hidden={tab !== 'protocol'}>
         <audio ref={audioRef} controls src={api.audioUrl(id)} preload="metadata" />
         <div className="speed-controls">
           {[0.75, 1, 1.25, 1.5, 2].map((r) => (
@@ -204,7 +242,7 @@ export default function Editor({ id }) {
         <span className="hint">Ctrl+רווח: ניגון/השהיה · Ctrl+חיצים: דילוג 3ש׳</span>
       </div>
 
-      <div className="editor-body">
+      <div className="editor-body" hidden={tab !== 'protocol'}>
         <aside className="speakers-panel card">
           <h2>דוברים</h2>
           {Object.entries(session.speakers).map(([spkId, sp]) => (
