@@ -1,0 +1,4 @@
+# קובצי הפעלה ל-Windows חייבים סופי שורה CRLF — עם LF בלבד cmd.exe
+# נכשל על שורות שנראות תקינות לחלוטין.
+*.bat text eol=crlf
+*.cmd text eol=crlf
