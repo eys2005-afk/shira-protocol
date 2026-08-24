@@ -29,7 +29,9 @@ function sttPricePerMinute(provider) {
   const override = Number(process.env[`STT_PRICE_${String(provider).toUpperCase()}`]);
   if (Number.isFinite(override) && override >= 0) return override;
   if (provider === 'openai') return 0.006;
-  if (provider === 'elevenlabs') return 0.0067;
+  // Scribe v2 באצווה: $0.22 לשעה. המחיר ירד משמעותית ב-2026, ולכן
+  // כדאי לאמת אותו מול המחירון בעת ההתקנה ולעדכן ב-.env אם השתנה.
+  if (provider === 'elevenlabs') return 0.22 / 60;
   return 0; // ספק מקומי / עצמי — אין עלות לכל דקה
 }
 
