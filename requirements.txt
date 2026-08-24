@@ -1,0 +1,4 @@
+requests>=2.31
+
+# הזדהות Windows של המשתמש המחובר. Windows בלבד.
+requests-negotiate-sspi>=0.5; sys_platform == "win32"
