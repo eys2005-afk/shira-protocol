@@ -36,13 +36,16 @@ except ImportError:
 DEFAULT_BASE = "http://shira2"
 DEFAULT_PATH = "/classic/Forms/Meeting/Calendar/AssemblyCalendar.aspx"
 
-# שורת דיון כפי שהיא מופיעה בדף, למשל:
-#   עיון - 1597286/1, תיק ארכיב, פלוני, אלמונית (09:00 - 09:15)
+# שורת דיון ביומן ה-DayPilot של שירה, למשל:
+#   עיון - 1597286/1, תיק ארכיב, משה אסף, מרים אסף /דהן (21:00 - 21:15) מספר תיקים בדיון: 1
+#
+# זה בדיוק ROW_RE מתוך hearing-agent/agent/shira.py ברפו SHIRA-AI, מועתק
+# כמו שהוא כדי ששתי המערכות יפרשו את אותה שורה באותו אופן. שים לב שהוא
+# משתמש ב-search ולא ב-match ואינו נעוץ לסוף השורה: אחרי סוגר השעות יש
+# עוד טקסט ("מספר תיקים בדיון: 1").
 HEARING_RE = re.compile(
-    r"^(?P<type>[^\-,()]{1,40}?)\s*-\s*"
-    r"(?P<case>\d{4,10}/\d{1,3})\s*,\s*"
-    r"(?P<rest>.+?)\s*"
-    r"\((?P<start>\d{1,2}:\d{2})\s*-\s*(?P<end>\d{1,2}:\d{2})\)\s*$"
+    r"^(?P<type>.+?)\s*-\s*(?P<case>[\d/.-]+)\s*,\s*(?P<rest>.+?)\s*"
+    r"\(\s*(?P<start>\d{1,2}:\d{2})\s*-\s*(?P<end>\d{1,2}:\d{2})\s*\)"
 )
 
 # רשת ביטחון: כל שורה שיש בה מספר תיק וטווח שעות, גם אם המבנה שונה.
@@ -180,13 +183,14 @@ def extract_candidate_lines(page: str) -> list[str]:
 
 def parse_hearing(line: str) -> Hearing | None:
     """מפרק שורת דיון אחת. מחזיר None אם השורה אינה דיון."""
-    match = HEARING_RE.match(line)
+    match = HEARING_RE.search(line.strip())
     if match:
         fields = [f.strip() for f in match.group("rest").split(",") if f.strip()]
-        # השדה הראשון אחרי מספר התיק הוא בדרך כלל סטטוס/נושא ("תיק ארכיב"),
-        # והשאר הם הצדדים. זו הנחה — מסומנת ככזו עד שתאומת מול נתונים אמיתיים.
+        # השדה הראשון אחרי מספר התיק הוא הנושא ("תיק ארכיב") והשאר הצדדים.
+        # זו אותה חלוקה שעושה parse_row_text ב-agent/shira.py: הוא בונה
+        # case_title מ-kind + rest[0], ומציב parties = rest[1:].
         if len(fields) > 1:
-            extra, parties, guess = fields[:1], fields[1:], True
+            extra, parties, guess = fields[:1], fields[1:], False
         else:
             extra, parties, guess = [], fields, True
         return Hearing(
