@@ -13,12 +13,15 @@
 
 **סטאק:** TanStack Start + TypeScript + Tailwind + shadcn/ui, מסד נתונים PostgreSQL (Supabase).
 
-**מסכים:** `auth` (הרשמה/התחברות) · `setup` (יצירת בית או הצטרפות בקוד) · `home` (מה להיום) ·
-`tasks` (רשימה מסוננת) · `goals` (יעדים ארוכי טווח) · `calendar` (לוח חודשי) ·
-`dashboard` (התקדמות, גרפי Recharts) · `settings` (התראות, פרופיל, בית).
+**ניווט תחתון:** בית · משימות · **בר מצווה** · כספים · עוד (יעדים, לוח שנה, דשבורד, הגדרות).
+
+**מסכים:** `auth` · `setup` · `home` · `tasks` · `barmitzvah` · `finance` (+ transactions,
+budget, goals) · `goals` · `calendar` · `dashboard` · `settings`.
 
 **טבלאות:** `households`, `profiles`, `tasks`, `subtasks`, `task_comments`, `task_activity`,
-`notification_settings`, `push_subscriptions`, `reminder_log` — כולן עם RLS מופעל.
+`notification_settings`, `push_subscriptions`, `reminder_log`, `finance_categories`,
+`finance_events`, `transactions`, `recurring_transactions`, `savings_goals`, `debts`,
+`event_guests`, `event_budget_lines`, `event_vendors` — כולן עם RLS מופעל.
 
 **תזכורות:** PWA (`public/manifest.webmanifest`, `public/sw.js`) עם Web Push על VAPID.
 משימת cron `dispatch-task-reminders` רצה כל 5 דקות וקוראת ל‑`/api/public/reminders/dispatch`,
